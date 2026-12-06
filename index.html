@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G0515: Cryo Planimeter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Subtle animated ambient cryo background canvas behind menus -->
+    <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- ==================== 1. MAIN MENU SCREEN ==================== -->
+    <section id="screenMenu" class="screen active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="brand-badge">SECTOR G0515 // CRYOGENIC CONTAINMENT SYSTEM</div>
+        <h1 class="game-title">
+          <span class="title-code">G0515:</span>
+          <span class="title-main">CRYO PLANIMETER</span>
+        </h1>
+        <p class="game-subtitle">
+          Trace precision boundary paths across cryogenic vaults, isolate sectors around Cryo Cores,
+          manage Frost-Valve switches, and outmaneuver periodic EMP pulses.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btnPlay" class="btn btn-primary btn-lg">
+            <span class="btn-icon">&#9654;</span> Play Game
+          </button>
+          <button id="btnLevelSelect" class="btn btn-secondary">
+            <span class="btn-icon">&#9638;</span> Level Selection
+          </button>
+          <button id="btnInstructions" class="btn btn-secondary">
+            <span class="btn-icon">&#9432;</span> Instructions
+          </button>
+          <button id="btnSettings" class="btn btn-secondary">
+            <span class="btn-icon">&#9881;</span> Settings
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span class="pill-tag">3 Progressive Stages</span>
+          <span class="pill-tag">Exact Area Capture</span>
+          <span class="pill-tag">Keyboard + Mouse + Touch</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LEVEL SELECTION SCREEN ==================== -->
+    <section id="screenLevels" class="screen" aria-label="Level Selection">
+      <div class="panel-container glass-panel">
+        <div class="screen-header">
+          <div>
+            <div class="brand-badge">VAULT DIRECTORY</div>
+            <h2>Select Cryo Stage</h2>
+          </div>
+          <button id="btnLevelsBack" class="btn btn-ghost">Back to Menu</button>
+        </div>
+
+        <div id="levelGrid" class="level-grid">
+          <!-- Populated dynamically by game.js for Levels 1, 2, and 3 -->
+        </div>
+
+        <div class="level-select-footer">
+          <div id="sessionProgressSummary" class="progress-summary">Session Progress: 0 / 3 Stages Cleared</div>
+          <label class="toggle-inline">
+            <input type="checkbox" id="chkUnlockAllQuick" />
+            <span>Unlock All Stages (Practice Mode)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INSTRUCTIONS SCREEN ==================== -->
+    <section id="screenInstructions" class="screen" aria-label="Instructions">
+      <div class="panel-container glass-panel instructions-panel">
+        <div class="screen-header">
+          <div>
+            <div class="brand-badge">OPERATOR MANUAL</div>
+            <h2>How to Play</h2>
+          </div>
+          <button id="btnInstructionsBack" class="btn btn-ghost">Back</button>
+        </div>
+
+        <div class="instructions-grid">
+          <div class="info-card">
+            <h3>1. Territory Capture (Planimeter)</h3>
+            <p>
+              Step off any cyan <strong>Safe Boundary</strong> onto dark <strong>Unclaimed Grid</strong> cells
+              to draw a glowing cyan trail. Reconnect to any Safe Boundary to seal the loop.
+            </p>
+            <p>
+              Every unclaimed cell sealed away from the sector's pulsing <strong>Cryo Core</strong> is captured!
+              Match each sector's <strong>exact target area</strong> to clear the stage.
+            </p>
+          </div>
+
+          <div class="info-card">
+            <h3>2. Frost Fractures &amp; Undo</h3>
+            <p>
+              Avoid jagged red-white <strong>Frost Fractures</strong>. Touching one shatters your trail,
+              costs <strong>1 Life</strong>, and returns you to the last safe tile.
+            </p>
+            <p>
+              Captured too much area? Press <kbd>Z</kbd> or click <strong>Undo</strong> to revert your last capture without losing a life.
+            </p>
+          </div>
+
+          <div class="info-card">
+            <h3>3. Frost-Valves &amp; EMP Pulses</h3>
+            <p>
+              Move onto or next to numbered <strong>Frost-Valves (1, 2, 3)</strong> and press <kbd>Space</kbd>
+              (or click the valve) to toggle linked <strong>Cryo Gates &amp; Safe Piers</strong>.
+            </p>
+            <p>
+              In Stages 2 &amp; 3, periodic <strong>EMP Pulses</strong> warn briefly then temporarily lock the
+              <strong>most recently used valve</strong>. Plan switch timing ahead!
+            </p>
+          </div>
+
+          <div class="info-card">
+            <h3>4. Controls</h3>
+            <ul class="key-list">
+              <li><kbd>WASD</kbd> / <kbd>Arrows</kbd> &mdash; Move cursor</li>
+              <li><kbd>Space</kbd> &mdash; Activate nearby Frost-Valve</li>
+              <li><kbd>Click Grid</kbd> &mdash; Auto-move or toggle Valve</li>
+              <li><kbd>Z</kbd> &mdash; Undo last territory capture</li>
+              <li><kbd>P</kbd> &mdash; Pause / Resume</li>
+              <li><kbd>R</kbd> &mdash; Restart current stage</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS SCREEN ==================== -->
+    <section id="screenSettings" class="screen" aria-label="Settings">
+      <div class="panel-container glass-panel settings-panel">
+        <div class="screen-header">
+          <div>
+            <div class="brand-badge">SYSTEM CONFIGURATION</div>
+            <h2>Settings</h2>
+          </div>
+          <button id="btnSettingsBack" class="btn btn-ghost">Back</button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Synthesized Sound Effects</div>
+              <div class="setting-desc">Cryo clicks, capture chords, valve pneumatics, and EMP alerts.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optSound" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">On-Screen Touch / Mobile Controls</div>
+              <div class="setting-desc">Display directional pad and action buttons below the grid.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optMobileControls" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Grid Coordinates &amp; Cell Preview</div>
+              <div class="setting-desc">Show live capture-zone highlight and coordinate markers.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optPreview" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Unlock All 3 Stages</div>
+              <div class="setting-desc">Allow immediate access to Level 2 and Level 3 in Level Selection.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="optUnlockAll" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Reset Session Progress</div>
+              <div class="setting-desc">Clear saved scores and stage completion badges for this session.</div>
+            </div>
+            <button id="btnResetProgress" class="btn btn-danger-outline btn-sm">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. GAMEPLAY SCREEN ==================== -->
+    <section id="screenGame" class="screen game-screen" aria-label="Gameplay">
+      <!-- Top HUD Bar -->
+      <header class="hud-top glass-panel">
+        <div class="hud-brand">
+          <span class="hud-title">G0515: Cryo Planimeter</span>
+          <span id="hudLevel" class="hud-level">LVL 1/3: Tutorial Room</span>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="metric-box">
+            <span class="metric-label">SCORE</span>
+            <span id="hudScore" class="metric-value">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">CAPTURED / TARGET</span>
+            <span id="hudTerritory" class="metric-value cyan-text">0 / 10</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">LIVES</span>
+            <span id="hudLives" class="metric-value lives-display">&#9829;&#9829;&#9829;</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">TIMER</span>
+            <span id="hudTimer" class="metric-value">02:30</span>
+          </div>
+          <div class="metric-box metric-emp">
+            <span class="metric-label">EMP STATUS</span>
+            <span id="hudEmp" class="metric-value emp-standby">INACTIVE</span>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btnHudUndo" class="btn btn-sm btn-ghost" title="Undo Last Capture (Z)">Undo</button>
+          <button id="btnHudMute" class="btn btn-sm btn-ghost" title="Toggle Audio">SFX On</button>
+          <button id="btnHudRestart" class="btn btn-sm btn-ghost" title="Restart Level (R)">Restart</button>
+          <button id="btnHudPause" class="btn btn-sm btn-secondary" title="Pause Game (P)">Pause</button>
+        </div>
+      </header>
+
+      <!-- Objective & Sector Breakdown Strip -->
+      <div class="hud-objective-bar glass-panel">
+        <div class="objective-left">
+          <span class="obj-badge">OBJECTIVE</span>
+          <span id="hudObjective" class="obj-text">Capture exact 10 cells in Sector A</span>
+        </div>
+        <div id="hudSectorPills" class="sector-pills">
+          <!-- Dynamic sector target chips e.g. A: 4/10, B: 0/12 -->
+        </div>
+      </div>
+
+      <!-- Tutorial / Dynamic Status Banner -->
+      <div id="tutorialBanner" class="tutorial-banner hidden" role="status">
+        <span class="tut-step-tag" id="tutStepTag">STEP 1</span>
+        <span id="tutMessage" class="tut-message">Use WASD or Arrow keys (or click a tile) to move along the safe cyan border.</span>
+      </div>
+
+      <!-- Main Canvas Stage -->
+      <main class="stage-wrapper">
+        <div class="canvas-frame glass-panel">
+          <canvas id="gameCanvas"></canvas>
+
+          <!-- Floating Feedback Toast inside canvas frame -->
+          <div id="stageToast" class="stage-toast hidden"></div>
+        </div>
+
+        <!-- Side Legend (Desktop) -->
+        <aside class="side-legend glass-panel">
+          <h3>Vault Key</h3>
+          <div class="legend-item"><span class="swatch sw-safe"></span> Safe Boundary</div>
+          <div class="legend-item"><span class="swatch sw-unclaimed"></span> Unclaimed Grid</div>
+          <div class="legend-item"><span class="swatch sw-trail"></span> Active Trail</div>
+          <div class="legend-item"><span class="swatch sw-core"></span> Cryo Core</div>
+          <div class="legend-item"><span class="swatch sw-fracture"></span> Frost Fracture</div>
+          <div class="legend-item"><span class="swatch sw-valve"></span> Frost-Valve (Space)</div>
+          <div class="legend-item"><span class="swatch sw-gate"></span> Cryo Gate / Pier</div>
+          <hr class="legend-sep" />
+          <div class="legend-tip">
+            <strong>Tip:</strong> Seal unclaimed tiles away from a sector's <strong>Cryo Core</strong> to capture them.
+            While drawing a trail, the live preview shows <strong>+cells</strong> you will seal!
+          </div>
+          <div id="empLegendBox" class="emp-legend-box hidden">
+            <strong>EMP Warning:</strong> Locks the <em>last toggled</em> switch temporarily. Watch the timer!
+          </div>
+        </aside>
+      </main>
+
+      <!-- Mobile / On-Screen Touch Controls -->
+      <div id="mobileControls" class="mobile-controls hidden">
+        <div class="dpad">
+          <button class="dpad-btn up" data-dir="up" aria-label="Move Up">&#9650;</button>
+          <button class="dpad-btn left" data-dir="left" aria-label="Move Left">&#9664;</button>
+          <button class="dpad-btn center" data-action="activate" aria-label="Activate Switch">USE</button>
+          <button class="dpad-btn right" data-dir="right" aria-label="Move Right">&#9654;</button>
+          <button class="dpad-btn down" data-dir="down" aria-label="Move Down">&#9660;</button>
+        </div>
+        <div class="mobile-actions">
+          <button id="btnMobActivate" class="btn btn-primary btn-sm">Activate Valve</button>
+          <button id="btnMobUndo" class="btn btn-secondary btn-sm">Undo Capture</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OVERLAYS: PAUSE / LEVEL COMPLETE / GAME OVER / VICTORY ==================== -->
+
+    <!-- Pause Overlay -->
+    <div id="overlayPause" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Paused">
+      <div class="modal-card glass-panel">
+        <div class="brand-badge">CRYOGENIC STASIS</div>
+        <h2>Game Paused</h2>
+        <p class="modal-sub">All planimeter telemetry suspended.</p>
+        <div class="modal-actions">
+          <button id="btnResume" class="btn btn-primary">Resume (P)</button>
+          <button id="btnPauseRestart" class="btn btn-secondary">Restart Stage (R)</button>
+          <button id="btnPauseLevels" class="btn btn-secondary">Level Select</button>
+          <button id="btnPauseMenu" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Level Complete Screen -->
+    <div id="overlayLevelComplete" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Level Complete">
+      <div class="modal-card glass-panel">
+        <div class="brand-badge success-badge">SECTOR STABILIZED</div>
+        <h2 id="completeTitle">Level 1 Complete!</h2>
+        <p id="completeMessage" class="modal-sub">Exact cryo territory captured with precision.</p>
+
+        <div class="score-breakdown">
+          <div class="score-row"><span>Base Stage Clear</span><span id="brkBase">+1000</span></div>
+          <div class="score-row"><span>Time Bonus</span><span id="brkTime">+0</span></div>
+          <div class="score-row"><span>Lives Preserved</span><span id="brkLives">+0</span></div>
+          <div class="score-row total"><span>Stage Score</span><span id="brkTotal">0</span></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnNextLevel" class="btn btn-primary">Next Level &#9654;</button>
+          <button id="btnCompleteReplay" class="btn btn-secondary">Replay Stage</button>
+          <button id="btnCompleteLevels" class="btn btn-ghost">Level Select</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Game Over Screen -->
+    <div id="overlayGameOver" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="modal-card glass-panel danger-border">
+        <div class="brand-badge danger-badge">CONTAINMENT BREACH</div>
+        <h2>Stage Failed</h2>
+        <p id="gameOverReason" class="modal-sub">Cryo suit integrity lost on Frost Fractures.</p>
+
+        <div class="score-breakdown">
+          <div class="score-row"><span>Current Score</span><span id="goScore">0</span></div>
+          <div class="score-row"><span>Captured Territory</span><span id="goCaptured">0 / 10</span></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnGameOverRestart" class="btn btn-primary">Restart Stage (R)</button>
+          <button id="btnGameOverLevels" class="btn btn-secondary">Level Select</button>
+          <button id="btnGameOverMenu" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Final Victory Screen -->
+    <div id="overlayVictory" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Final Victory">
+      <div class="modal-card glass-panel victory-card">
+        <div class="brand-badge success-badge">ALL VAULTS CALIBRATED</div>
+        <h2>Cryo Master Victory!</h2>
+        <p class="modal-sub">
+          You have conquered all three cryogenic vaults of Facility G0515, mastering exact planimeter
+          calibration, Frost-Valve routing, and EMP resilience!
+        </p>
+
+        <div id="victoryBreakdown" class="score-breakdown">
+          <!-- Populated dynamically with all 3 stage scores + total -->
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnVictoryPlayAgain" class="btn btn-primary">Play From Level 1</button>
+          <button id="btnVictoryLevels" class="btn btn-secondary">Level Select</button>
+          <button id="btnVictoryMenu" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
